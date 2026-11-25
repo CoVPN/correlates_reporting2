@@ -108,7 +108,7 @@ maketab=function(.PPAI, trt, digit) {
 }
 
 tab1=maketab(T, "BPZE1", digit=2)
-tab2=maketab(T, "PBO", digit=3)
+tab2=maketab(T, "PBO", digit=2)
 tab=cbind(tab1, tab2)
 kable(tab,
   format = "latex",
@@ -119,6 +119,19 @@ kable(tab,
   add_header_above(c(" "=1, "Vaccine"=4, "Placebo"=4)) %>%
   kable_styling(latex_options = "scale_down")
 
+
+# sba
+.PPAI=T; digit=2
+for (trt in c("BPZE1","PBO")) {
+  for (a in c("PRN_Neg_SBA", "PRN_Pos_SBA")) {
+    dat.tmp = subset(dat_proc_202, Trt == trt & PPAI %in% c(1, if(!.PPAI) 0))[[glue("Delta28overB{a}")]]
+    out=wilcox_test_quiet(dat.tmp, conf.int=T)
+    myprint(trt, a)
+    print(10**(mean(dat.tmp, na.rm=TRUE)))
+    print(sum(!is.na(dat.tmp)))
+    print(glue("{formatDouble(10**(mean(dat.tmp)),digit)} ({formatDouble(10**out$conf.int[1],digit)}, {formatDouble(10**out$conf.int[2],digit)}, p={formatPvalues(out$p.value)})"))
+  }
+}
 ```
 
 \newpage
