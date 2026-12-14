@@ -29,7 +29,7 @@ make
 | Table 1    | posthoc_analyses_20261214.pdf, Table 2.1 |
 | Table 2    | posthoc_analyses_20261214.pdf, Table 5.2 |
 | Table 3    | posthoc_analyses_20261214.pdf, Table 6.2 |
-| Figure 1   | comparative_immunogenicity_20260514.pdf, Figure 4.1-4.4 |
+| Figure 1   | comparative_immunogenicity_20261214.pdf, Figure 4.1-4.4 |
 | Figure 2   | posthoc_analyses_20261214.pdf, Figure 5.3 |
 | Figure 3   | correlates_cor_poisson_iliad_ib202p_20261214.pdf: A) Figure 1.2; B) Figure 1.8 |
 | Figure 4   | posthoc_analyses_20261214.pdf, Figure 6.1 |
