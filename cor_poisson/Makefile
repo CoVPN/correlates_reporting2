@@ -1,6 +1,10 @@
 ## all           : clean saved results and get results to populate report
 all: clean cor_poisson report
 
+# To run one of the Rscript lines below by hand, copy it to the shell and change $$ to $,
+# e.g. output_file='../posthoc_analyses_$(date +%Y%m%d)'.
+# In a Makefile $$ stands for a literal $. In the shell $$ is the process ID, so a line pasted
+# unchanged writes to a file named like posthoc_analyses_560560(date +%Y%m%d) and the render fails.
 report:
 	bash _build_chapter.sh
 ifeq ($(TRIAL),$(filter $(TRIAL), iliad_ib202p))
