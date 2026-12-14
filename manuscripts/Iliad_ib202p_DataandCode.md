@@ -5,10 +5,13 @@
 
 - Download and unzip the release
 https://github.com/CoVPN/correlates_reporting2/archive/refs/tags/2.2.9.zip
-- Run the following R command at the repo root level to install package dependencies as this project uses the repo-level renv.lock:
-```{R}
-renv::restore()
+- The cor_poisson module is its own renv project. Its package versions are recorded in cor_poisson/renv.lock, and the repo-level renv.lock is not used for this analysis. With the renv package installed, run the following commands to install the package dependencies:
+```{bash}
+cd cor_poisson
+Rscript --no-init-file -e "renv::activate()"
+Rscript -e "renv::restore(prompt = FALSE)"
 ```
+  The first command creates cor_poisson/renv/activate.R, which is not part of the release. It has to be run with --no-init-file because cor_poisson/.Rprofile sources that file, and Rscript stops with an error while it is missing.
 - Open config.yml in an editor, look for iliad_ib202p, and modify the line below to point to the local copy of analysis-ready data file.
 
 **Analysis**
