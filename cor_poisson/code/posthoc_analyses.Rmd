@@ -1025,9 +1025,9 @@ fits = lapply (aa, function (a) {
   geeglm(as.formula(glue("{endpoint} ~ Trt + {timepoint}{a}")), data  = ref_pbo(subset(dat_proc_202, PPAI %in% c(1, if(!PPAI.only) 0))), family= poisson(link = "log"), id = Ptid, corstr= "independence")
 })
 
-# CI level for this table (manuscript Table 3). The manuscript reports 95% CI here, whereas the PC1 Poisson
-# tables above use 1-pc1.sig.level. Set prentice.level = 1-pc1.sig.level to put both on the same level.
-prentice.level = 0.95
+# CI level for this table (manuscript Table 3): the same level as the PC1 Poisson tables above, so that all
+# Poisson regressions of colonization on markers are reported at one level (90% CI with pc1.sig.level = 0.10).
+prentice.level = 1 - pc1.sig.level
 
 # one row per model, columns: RR (CI), p value for BPZE1 vs placebo and for the marker
 models = c(list("No marker"=fit), fits)
