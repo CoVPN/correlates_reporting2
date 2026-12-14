@@ -1084,10 +1084,10 @@
     },
     "copcor": {
       "Package": "copcor",
-      "Version": "2026.01-20",
+      "Version": "2026.3-25",
       "Source": "GitHub",
       "LazyLoad": "yes",
-      "Date": "2026-01-20",
+      "Date": "2026-02-25",
       "Title": "Correlates of Protection and Correlates of Risk Functions",
       "Authors@R": "c(person(\"Youyi\", \"Fong\", role = \"cre\", email = \"youyifong@gmail.com\"), person(\"Yiwen\", \"He\", role = \"aut\", email = \"ylu2@scharp.org\"), person(\"Chenchen\", \"Yu\", role = \"aut\", email = \"cyu@scharp.org\"), person(\"Bhavesh\", \"Borate\", role = \"aut\", email = \"bborate@scharp.org\"), person(\"Peter\", \"Gilbert\", role = \"aut\", email = \"pgilbert@fredhutch.org\"))",
       "Depends": [
@@ -1120,8 +1120,8 @@
       "RemoteHost": "api.github.com",
       "RemoteUsername": "CoVPN",
       "RemoteRepo": "copcor",
-      "RemoteRef": "main",
-      "RemoteSha": "e432e24966c1ba2c9c2b5c57d7015e39f6db02ce"
+      "RemoteRef": "59c3fc33ffd6ef0aa89ddf50a95e1db4e6dcb06e",
+      "RemoteSha": "59c3fc33ffd6ef0aa89ddf50a95e1db4e6dcb06e"
     },
     "cpp11": {
       "Package": "cpp11",
