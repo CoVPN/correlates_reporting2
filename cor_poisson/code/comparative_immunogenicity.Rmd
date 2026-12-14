@@ -284,12 +284,12 @@ for (a in antigens) {
 ```
 
 
-```{r fig.cap="Pairs plot, one panel per plot"}
+```{r fig.cap="Pairs plot, one panel per plot", out.width="100%"}
 image_files <- normalizePath((glue("../output/iliad_ib202p/C0iliad_ib202p_PPAI/ppai_pairs_{panels[1:4]}.png")))
 knitr::include_graphics(image_files)
 ```
 
-```{r fig.cap="Pairs plot, one antigen per plot"}
+```{r fig.cap="Pairs plot, one antigen per plot", out.width="100%"}
 image_files <- normalizePath((glue("../output/iliad_ib202p/C0iliad_ib202p_PPAI/ppai_pairs_{antigens}.png")))
 knitr::include_graphics(image_files)
 ```

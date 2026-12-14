@@ -12,6 +12,7 @@ library(sandwich)
 library(lmtest)
 library(geepack)
 library(grid) # for forestplot
+library(forestplot) # copcor::theforestplot needs it but copcor does not import it; loading it here also lets renv::snapshot() record it
   
   
 source(here::here("code", "params.R"))

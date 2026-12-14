@@ -1084,10 +1084,10 @@
     },
     "copcor": {
       "Package": "copcor",
-      "Version": "2026.01-20",
+      "Version": "2026.3-25",
       "Source": "GitHub",
       "LazyLoad": "yes",
-      "Date": "2026-01-20",
+      "Date": "2026-02-25",
       "Title": "Correlates of Protection and Correlates of Risk Functions",
       "Authors@R": "c(person(\"Youyi\", \"Fong\", role = \"cre\", email = \"youyifong@gmail.com\"), person(\"Yiwen\", \"He\", role = \"aut\", email = \"ylu2@scharp.org\"), person(\"Chenchen\", \"Yu\", role = \"aut\", email = \"cyu@scharp.org\"), person(\"Bhavesh\", \"Borate\", role = \"aut\", email = \"bborate@scharp.org\"), person(\"Peter\", \"Gilbert\", role = \"aut\", email = \"pgilbert@fredhutch.org\"))",
       "Depends": [
@@ -1120,8 +1120,8 @@
       "RemoteHost": "api.github.com",
       "RemoteUsername": "CoVPN",
       "RemoteRepo": "copcor",
-      "RemoteRef": "main",
-      "RemoteSha": "47e4a464008752fb99ad39fea342587ae00e05ed"
+      "RemoteRef": "59c3fc33ffd6ef0aa89ddf50a95e1db4e6dcb06e",
+      "RemoteSha": "59c3fc33ffd6ef0aa89ddf50a95e1db4e6dcb06e"
     },
     "cpp11": {
       "Package": "cpp11",
@@ -2693,7 +2693,7 @@
     },
     "kyotil": {
       "Package": "kyotil",
-      "Version": "2025.6-7",
+      "Version": "2026.12-14",
       "Source": "GitHub",
       "LazyLoad": "yes",
       "LazyData": "yes",
@@ -2727,7 +2727,10 @@
         "survey",
         "magick",
         "WeightedROC",
-        "saws"
+        "saws",
+        "pROC",
+        "PRROC",
+        "officer"
       ],
       "Description": "Helper functions for creating formatted summary of regression models, writing publication-ready tables to latex files, and running Monte Carlo experiments.",
       "VignetteBuilder": "R.rsp",
@@ -2737,10 +2740,10 @@
       "Maintainer": "Youyi Fong <youyifong@gmail.com>",
       "RemoteType": "github",
       "RemoteHost": "api.github.com",
-      "RemoteRepo": "kyotil",
       "RemoteUsername": "youyifong",
-      "RemoteRef": "HEAD",
-      "RemoteSha": "4ea09ce9b60966d968dd6185cc0a36703a7af065"
+      "RemoteRepo": "kyotil",
+      "RemoteRef": "fc17264364b695807724494ccc91261ca81ce5ef",
+      "RemoteSha": "fc17264364b695807724494ccc91261ca81ce5ef"
     },
     "labeling": {
       "Package": "labeling",
@@ -3520,7 +3523,7 @@
     },
     "renv": {
       "Package": "renv",
-      "Version": "1.1.5",
+      "Version": "1.1.7",
       "Source": "Repository",
       "Type": "Package",
       "Title": "Project Environments",
@@ -3538,6 +3541,7 @@
         "compiler",
         "covr",
         "cpp11",
+        "curl",
         "devtools",
         "generics",
         "gitcreds",
@@ -3561,7 +3565,7 @@
         "webfakes"
       ],
       "Encoding": "UTF-8",
-      "RoxygenNote": "7.3.2",
+      "RoxygenNote": "7.3.3",
       "VignetteBuilder": "knitr",
       "Config/Needs/website": "tidyverse/tidytemplate",
       "Config/testthat/edition": "3",
@@ -3570,7 +3574,7 @@
       "NeedsCompilation": "no",
       "Author": "Kevin Ushey [aut, cre] (ORCID: <https://orcid.org/0000-0003-2880-7407>), Hadley Wickham [aut] (ORCID: <https://orcid.org/0000-0003-4757-117X>), Posit Software, PBC [cph, fnd]",
       "Maintainer": "Kevin Ushey <kevin@rstudio.com>",
-      "Repository": "RSPM"
+      "Repository": "CRAN"
     },
     "rlang": {
       "Package": "rlang",

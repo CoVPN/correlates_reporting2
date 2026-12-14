@@ -115,8 +115,24 @@ if(file.exists(paste0("../", pathCoRoutput, "/hr_forest_",fname.suffix,".pdf")))
 \\caption{Forest plots depicting hazard ratios per SD change in marker, x-aix on the log scale. Case indicator: ", escape(EventIndPrimary), "}
 \\end{figure}
 ", sep="")
-  
-  
+
+
+  # Additional marker sets. The analysis script saves these with a numeric suffix after fname.suffix,
+  # e.g. hr_forest_log_BPZE12.pdf (baseline markers) and hr_forest_log_BPZE13.pdf (fold-rise markers) for iliad_ib202p
+  extra.sets = if (TRIAL=="iliad_ib202p") c("2"="the baseline marker", "3"=paste0("the fold rise from baseline to day ", tpeak)) else NULL
+  for (iM in names(extra.sets)) {
+    if(file.exists(paste0("../", pathCoRoutput, "/hr_forest_log_", fname.suffix, iM, ".pdf"))) {
+      cat("
+  \\clearpage
+\\begin{figure}
+\\center
+\\includegraphics[width=.8\\textwidth,keepaspectratio]{", pathCoRoutput, "/hr_forest_log_", fname.suffix, iM, ".pdf}
+\\caption{Forest plots depicting relative risks per 10-fold increment in ", extra.sets[[iM]], ", x-axis on the log scale. Case indicator: ", escape(EventIndPrimary), "}
+\\end{figure}
+", sep="")
+    }
+  }
+
 
 }
 ```

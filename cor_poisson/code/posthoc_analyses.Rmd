@@ -35,6 +35,25 @@ wilcox_test_quiet <- function(...) {
   suppressWarnings(wilcox.test(...))
 }
 
+# Relative risk, confidence interval and p value for one coefficient of a Poisson regression fit,
+# formatted as "est (lb, ub), p=0.xxx". Used for the tables behind manuscript Tables 2, S1 and 3.
+# The interval is built here from the estimate and its standard error, so that its level does not
+# depend on the kyotil version: older versions of getFixedEf always return a 95% interval.
+# star.level: if given, p values below it (after rounding to 3 digits) are marked with an asterisk.
+format_rr_ci = function(est, se, p, level, star.level=NULL, digits=2) {
+  z = qnorm((1+level)/2)
+  out = paste0(formatDouble(exp(est), digits), " (", formatDouble(exp(est-z*se), digits), ", ", formatDouble(exp(est+z*se), digits), "), p=", formatDouble(p, 3))
+  if (!is.null(star.level)) out = paste0(out, ifelse(round(p, 3) < star.level, "*", ""))
+  out
+}
+rr_ci = function(fit, coef.name, level, star.level=NULL, robust="MBN", digits=2) {
+  coef.name = as.character(coef.name)
+  tmp = getFixedEf(fit, robust=robust) # on the log scale: est, se, lower, upper, p value
+  p.col = which(startsWith(tolower(colnames(tmp)), "p"))
+  stopifnot(length(p.col)==1, coef.name %in% rownames(tmp))
+  format_rr_ci(tmp[coef.name, 1], tmp[coef.name, 2], tmp[coef.name, p.col], level=level, star.level=star.level, digits=digits)
+}
+
 
 library(geepack)
 source("~/correlates_reporting2/cor_poisson/code/gee_bias_correction.R")
@@ -108,7 +127,7 @@ maketab=function(.PPAI, trt, digit) {
 }
 
 tab1=maketab(T, "BPZE1", digit=2)
-tab2=maketab(T, "PBO", digit=3)
+tab2=maketab(T, "PBO", digit=2)
 tab=cbind(tab1, tab2)
 kable(tab,
   format = "latex",
@@ -119,6 +138,19 @@ kable(tab,
   add_header_above(c(" "=1, "Vaccine"=4, "Placebo"=4)) %>%
   kable_styling(latex_options = "scale_down")
 
+
+# sba
+.PPAI=T; digit=2
+for (trt in c("BPZE1","PBO")) {
+  for (a in c("PRN_Neg_SBA", "PRN_Pos_SBA")) {
+    dat.tmp = subset(dat_proc_202, Trt == trt & PPAI %in% c(1, if(!.PPAI) 0))[[glue("Delta28overB{a}")]]
+    out=wilcox_test_quiet(dat.tmp, conf.int=T)
+    myprint(trt, a)
+    print(10**(mean(dat.tmp, na.rm=TRUE)))
+    print(sum(!is.na(dat.tmp)))
+    print(glue("{formatDouble(10**(mean(dat.tmp)),digit)} ({formatDouble(10**out$conf.int[1],digit)}, {formatDouble(10**out$conf.int[2],digit)}, p={formatPvalues(out$p.value)})"))
+  }
+}
 ```
 
 \newpage
@@ -602,12 +634,19 @@ kable(wt.Day28.mat, digit=2, caption="PC1 Loading.")
 ```
 
 ```{r pc1 poission}
+# Significance level for the PC1 Poisson tables (manuscript Tables 2 and S1). Cells show RR (CI), p value,
+# the CI level is 1-pc1.sig.level, and p values below pc1.sig.level are marked with an asterisk.
+pc1.sig.level = 0.10
+pc1.ci.label = paste0(", RR (", 100*(1-pc1.sig.level), "\\% CI)")
+
 pc1_reg = function(endpoint, PPAI.only, trt) {
   tab = mysapply (c("B","Day28","Delta28overB"), function (t) {
-    fits = lapply(panels[1:4], function(p) geeglm(as.formula(glue("{endpoint} ~ {t}{p}_PC1")), data  = subset(dat_proc_202, Trt == trt & PPAI %in% c(1, if(!PPAI.only) 0)), family= poisson(link = "log"), id = Ptid, corstr= "independence"))
-    getFormattedSummary(fits, robust="MBN", exp=T, type=6, sig.level=0.1)[2,,drop=F]
+    sapply(panels[1:4], function(p) {
+      fit = geeglm(as.formula(glue("{endpoint} ~ {t}{p}_PC1")), data  = subset(dat_proc_202, Trt == trt & PPAI %in% c(1, if(!PPAI.only) 0)), family= poisson(link = "log"), id = Ptid, corstr= "independence")
+      rr_ci(fit, glue("{t}{p}_PC1"), level=1-pc1.sig.level, star.level=pc1.sig.level)
+    })
   })
-  
+
   colnames(tab)=panels[1:4]
   
   tab=t(tab)
@@ -621,26 +660,28 @@ corner.text="PPAI prim"
 tab1=pc1_reg (endpoint="EventIndC9_11_14", PPAI.only=T, trt="BPZE1")
 tab2=pc1_reg (endpoint="EventIndC9_11_14", PPAI.only=T, trt="PBO")
 tab=cbind(tab1, tab2)
-kable(tab, align="c", caption="PC1 Poisson "%.%corner.text) %>% 
+# format="latex" and booktabs=TRUE, as in the fold-rise table, so that this six-column table can be scaled to the page width.
+# Without them kable emits a longtable here, which kableExtra cannot resize, and the placebo columns run off the page.
+kable(tab, format="latex", booktabs=TRUE, align="c", caption="PC1 Poisson "%.%corner.text%.%pc1.ci.label) %>% kable_styling(latex_options = "scale_down") %>%
   column_spec(1:ncol(tab), extra_css = "padding-left:10px; padding-right:10px;") %>% 
   add_header_above(c(" "=1, "Vaccine"=3, "Placebo"=3))
 
 corner.text="Vaccine, alt"
 tab=pc1_reg (endpoint="EventIndC14", PPAI.only=T, trt="BPZE1")
-kable(tab, align="c", col.names = NULL, caption="PC1 Poisson "%.%corner.text) %>% column_spec(1:ncol(tab), extra_css = "padding-left:20px; padding-right:20px;") %>% add_header_above(c(setNames(1, corner.text), setNames(rep(1,ncol(tab)), colnames(tab)))) # add text in corner cell
+kable(tab, align="c", col.names = NULL, caption="PC1 Poisson "%.%corner.text%.%pc1.ci.label) %>% column_spec(1:ncol(tab), extra_css = "padding-left:20px; padding-right:20px;") %>% add_header_above(c(setNames(1, corner.text), setNames(rep(1,ncol(tab)), colnames(tab)))) # add text in corner cell
 
 
 corner.text ="PP prim"
 tab=pc1_reg (endpoint="EventIndC9_11_14", PPAI.only=F, trt="BPZE1")
-kable(tab, align="c", col.names = NULL, caption="PC1 Poisson "%.%corner.text) %>% column_spec(1:ncol(tab), extra_css = "padding-left:20px; padding-right:20px;") %>% add_header_above(c(setNames(1, corner.text), setNames(rep(1,ncol(tab)), colnames(tab)))) # add text in corner cell
+kable(tab, align="c", col.names = NULL, caption="PC1 Poisson "%.%corner.text%.%pc1.ci.label) %>% column_spec(1:ncol(tab), extra_css = "padding-left:20px; padding-right:20px;") %>% add_header_above(c(setNames(1, corner.text), setNames(rep(1,ncol(tab)), colnames(tab)))) # add text in corner cell
 
 corner.text="PP alt"
 tab=pc1_reg (endpoint="EventIndC14", PPAI.only=F, trt="BPZE1")
-kable(tab, align="c", col.names = NULL, caption="PC1 Poisson "%.%corner.text) %>% column_spec(1:ncol(tab), extra_css = "padding-left:20px; padding-right:20px;") %>% add_header_above(c(setNames(1, corner.text), setNames(rep(1,ncol(tab)), colnames(tab)))) # add text in corner cell
+kable(tab, align="c", col.names = NULL, caption="PC1 Poisson "%.%corner.text%.%pc1.ci.label) %>% column_spec(1:ncol(tab), extra_css = "padding-left:20px; padding-right:20px;") %>% add_header_above(c(setNames(1, corner.text), setNames(rep(1,ncol(tab)), colnames(tab)))) # add text in corner cell
 
 corner.text="PP"
 tab=pc1_reg (endpoint="EventIndC9_11_14", PPAI.only=F, trt="PBO")
-kable(tab, align="c", col.names = NULL, caption="PC1 Poisson "%.%corner.text) %>% column_spec(1:ncol(tab), extra_css = "padding-left:20px; padding-right:20px;") %>% add_header_above(c(setNames(1, corner.text), setNames(rep(1,ncol(tab)), colnames(tab)))) # add text in corner cell
+kable(tab, align="c", col.names = NULL, caption="PC1 Poisson "%.%corner.text%.%pc1.ci.label) %>% column_spec(1:ncol(tab), extra_css = "padding-left:20px; padding-right:20px;") %>% add_header_above(c(setNames(1, corner.text), setNames(rep(1,ncol(tab)), colnames(tab)))) # add text in corner cell
 
 
 ```
@@ -801,20 +842,20 @@ for (p in panels[1:4]){
   }
 
   myboxplot(as.formula(glue("B{p}_PC1~EventIndC9_11_14 + Trt")), dat, col.points = ifelse(dat$EventIndC9_11_14==1, 2, 4), pch=ifelse(dat$Trt=="PBO", 1, 2), cex=1, col="white", ylim=ylim, ylab="",
-            names=c("Non-cases","Cases", "Non-cases","Cases"), 
+            names=c("Non-col","Col", "Non-col","Col"), 
             main=glue("Baseline {panel_names[which(p==panels)]} PC1"))
   axis(1, at=c(1.5, 3.5), labels=c("BPZE1", "Placebo"), line=2, col="white")
   if (p==panels[1] | p==panels[2]) add_sig_bar(3, 4, ylim)
 
   myboxplot(as.formula(glue("Day28{p}_PC1~EventIndC9_11_14 + Trt")), dat, col.points = ifelse(dat$EventIndC9_11_14==1, 2, 4), pch=ifelse(dat$Trt=="PBO", 1, 2), cex=1, col="white", ylim=ylim, ylab="",
-            names=c("Non-cases","Cases", "Non-cases","Cases"), 
+            names=c("Non-col","Col", "Non-col","Col"), 
             main=glue("Day 28 {panel_names[which(p==panels)]} PC1"))
   axis(1, at=c(1.5, 3.5), labels=c("BPZE1", "Placebo"), line=2, col="white")
   if (p==panels[1]) add_sig_bar(3, 4, ylim)
   if (p==panels[1] | p==panels[3]) add_sig_bar(1, 2, ylim)
   
   myboxplot(as.formula(glue("Delta28overB{p}_PC1~EventIndC9_11_14 + Trt")), dat, col.points = ifelse(dat$EventIndC9_11_14==1, 2, 4), pch=ifelse(dat$Trt=="PBO", 1, 2), cex=1, col="white", ylim=ylim1, 
-            names=c("Non-cases","Cases", "Non-cases","Cases"), ylab="",
+            names=c("Non-col","Col", "Non-col","Col"), ylab="",
             main=glue("Foldrise {panel_names[which(p==panels)]} PC1"))
   axis(1, at=c(1.5, 3.5), labels=c("BPZE1", "Placebo"), line=2, col="white")
 
@@ -944,20 +985,20 @@ for (a in select_markers){
   }
 
   myboxplot(as.formula(glue("B{a}~EventIndC9_11_14 + Trt")), dat, col.points = ifelse(dat$EventIndC9_11_14==1, 2, 4), pch=ifelse(dat$Trt=="PBO", 1, 2), cex=1, col="white", ylim=ylim, ylab="",
-            names=c("Non-cases","Cases", "Non-cases","Cases"), 
+            names=c("Non-col","Col", "Non-col","Col"), 
             main=glue("Baseline {marker_names[a]}"))
   axis(1, at=c(1.5, 3.5), labels=c("BPZE1", "Placebo"), line=2, col="white")
   if (a=="FHA_Norm_Nasal_IgA") add_sig_bar(3, 4, ylim)
 
   myboxplot(as.formula(glue("Day28{a}~EventIndC9_11_14 + Trt")), dat, col.points = ifelse(dat$EventIndC9_11_14==1, 2, 4), pch=ifelse(dat$Trt=="PBO", 1, 2), cex=1, col="white", ylim=ylim, ylab="",
-            names=c("Non-cases","Cases", "Non-cases","Cases"), 
+            names=c("Non-col","Col", "Non-col","Col"), 
             main=glue("Day 28 {marker_names[a]}"))
   axis(1, at=c(1.5, 3.5), labels=c("BPZE1", "Placebo"), line=2, col="white")
   if (a=="FHA_Norm_Nasal_IgA") add_sig_bar(1, 2, ylim)
   if (a=="FHA_Norm_Nasal_IgA") add_sig_bar(3, 4, ylim)
   
   myboxplot(as.formula(glue("Delta28overB{a}~EventIndC9_11_14 + Trt")), dat, col.points = ifelse(dat$EventIndC9_11_14==1, 2, 4), pch=ifelse(dat$Trt=="PBO", 1, 2), cex=1, col="white", ylim=ylim1, 
-            names=c("Non-cases","Cases", "Non-cases","Cases"), ylab="",
+            names=c("Non-col","Col", "Non-col","Col"), ylab="",
             main=glue("Foldrise {marker_names[a]}"))
   axis(1, at=c(1.5, 3.5), labels=c("BPZE1", "Placebo"), line=2, col="white")
 
@@ -986,17 +1027,17 @@ fits = lapply (aa, function (a) {
   geeglm(as.formula(glue("{endpoint} ~ Trt + {timepoint}{a}")), data  = ref_pbo(subset(dat_proc_202, PPAI %in% c(1, if(!PPAI.only) 0))), family= poisson(link = "log"), id = Ptid, corstr= "independence")
 })
 
-tab = getFormattedSummary(c(list(fit), fits), robust="MBN", exp=T, type=9) 
-# remove intercept
-tab = tab[-1,]
-# combine last two rows
-tab[2,3] = tab[3,3]
-tab = tab[1:2, ]
+# CI level for this table (manuscript Table 3): the same level as the PC1 Poisson tables above, so that all
+# Poisson regressions of colonization on markers are reported at one level (90% CI with pc1.sig.level = 0.10).
+prentice.level = 1 - pc1.sig.level
 
-tab=t(tab)
-colnames(tab) = c("BPZE1 vs PBO", "Marker")
-rownames(tab)[1] = c("No marker")
+# one row per model, columns: RR (CI), p value for BPZE1 vs placebo and for the marker
+models = c(list("No marker"=fit), fits)
+tab = t(sapply(names(models), function(nm) c(
+  "BPZE1 vs PBO" = rr_ci(models[[nm]], "TrtBPZE1", level=prentice.level),
+  "Marker"       = if (nm=="No marker") "NA" else rr_ci(models[[nm]], glue("{timepoint}{aa[nm]}"), level=prentice.level)
+)))
 
-kable(tab, align="c") %>% 
-  column_spec(1:ncol(tab), extra_css = "padding-left:20px; padding-right:20px;") 
+kable(tab, align="c", caption="Prentice criterion for selected markers, RR (" %.% (100*prentice.level) %.% "\\% CI). " %.% escape_latex(endpoint) %.% " PPAI") %>%
+  column_spec(1:ncol(tab), extra_css = "padding-left:20px; padding-right:20px;")
 ```
