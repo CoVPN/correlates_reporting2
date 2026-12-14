@@ -5,7 +5,7 @@ report:
 	bash _build_chapter.sh
 ifeq ($(TRIAL),$(filter $(TRIAL), iliad_ib202p))
 	Rscript -e "rmarkdown::render('code/posthoc_analyses.Rmd',           output_file='../posthoc_analyses_$$(date +%Y%m%d)')"
-	#Rscript -e "rmarkdown::render('code/comparative_immunogenicity.Rmd', output_file='../comparative_immunogenicity_$$(date +%Y%m%d)')"
+	Rscript -e "rmarkdown::render('code/comparative_immunogenicity.Rmd', output_file='../comparative_immunogenicity_$$(date +%Y%m%d)')"
 endif
 	#Rscript -e "rmarkdown::render('code/diproperm_run.Rmd',              output_file='../diproperm_run_$$(date +%Y%m%d).pdf')"
 	#Rscript code/Plotting_Main_YutongJin.R
