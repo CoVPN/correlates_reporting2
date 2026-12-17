@@ -34,6 +34,19 @@ for (COR in c("C0iliad_ib202p_PPAI", "C0iliad_ib202p_PPAI_C14only")) {
     cat(res, sep = '\n')
   
   }
+  
+  # both arms' day 28 forest plots in one figure (manuscript Figure 3), placed after the two arm sections
+  # so that the numbers of the existing figures do not change
+  if (file.exists(paste0("../", pathCoRoutput, "/hr_forest_log_BPZE1_PBO.pdf"))) {
+    cat("
+  \\clearpage
+\\begin{figure}
+\\center
+\\includegraphics[width=.8\\textwidth,keepaspectratio]{", pathCoRoutput, "/hr_forest_log_BPZE1_PBO.pdf}
+\\caption{Forest plots depicting relative risks per 10-fold increment in the day 28 marker, x-axis on the log scale. A: BPZE1; B: placebo. Case indicator: ", escape(EventIndPrimary), "}
+\\end{figure}
+", sep="")
+  }
 
 }
 
