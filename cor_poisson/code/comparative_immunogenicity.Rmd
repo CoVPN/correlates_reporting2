@@ -229,7 +229,7 @@ make_pairs=function(p, vaccine.only=F) {
   })))
 }
 
-make_pairs_202=function(a, p, PPAI.only, vaccine.only=F) {
+make_pairs_202=function(a, p, PPAI.only, vaccine.only=F, draw=TRUE, xlab=NULL, ylab=NULL) {
   tmp2 = subset(dat_proc_202, PPAI %in% c(1, if(!PPAI.only) 0))
   if (vaccine.only) tmp2 = tmp2[tmp2$Trt=="BPZE1", ]
   
@@ -258,13 +258,15 @@ make_pairs_202=function(a, p, PPAI.only, vaccine.only=F) {
   }
   capture.output(suppressWarnings(suppressMessages({  
     p1 <- ggpairs(tmp2[,-1], 
-                  columnLabels = labels,
+                  columnLabels = labels, xlab = xlab, ylab = ylab,
                   diag =  list(continuous = my_density_diag),
                   lower = list(continuous = custom_continuous), progress=F) + 
                     theme(strip.text = element_text(size = 7))
-    p1
+    if (draw) p1
   })))
   
+  # with draw=FALSE nothing is drawn and the plot object is returned, for assembling several plots in one figure
+  if (!draw) p1
 }
 
 # one panel per plot
@@ -281,6 +283,57 @@ for (a in antigens) {
   dev.off()
 }
 
+# Assembled figure (manuscript Figure 1): the four one-panel-per-plot pairs plots in a 2 x 2 arrangement,
+# with axis titles and the unit of each marker written along the axes. This replaces assembling and
+# labeling the four plots by hand.
+
+# unit of a marker, taken from the parentheses at the end of its short label in the assay metadata
+marker_units = function(a, p) {
+  lab = assay_metadata$assay_label_short[match(glue("{a}_{p}"), assay_metadata$assay)]
+  stopifnot(!is.na(lab), grepl("\\(.+\\)\\s*$", lab))
+  sub("^.*\\((.+)\\)\\s*$", "\\1", lab)
+}
+
+pairs_panel_with_units = function(p) {
+  axis.title = expression(Log[10]~"Antibody Concentration")
+  pm = make_pairs_202(antigens, p, PPAI.only=T, vaccine.only=F, draw=FALSE, xlab=axis.title, ylab=axis.title)
+  g = suppressWarnings(suppressMessages(ggmatrix_gtable(pm)))
+  u = marker_units(antigens, p)
+  k = length(u)
+  stopifnot(all(paste0("axis-b-", 1:k) %in% g$layout$name), all(paste0("axis-l-", 1:k) %in% g$layout$name))
+  
+  # a row of unit labels under the bottom axes, one per column
+  row.b = g$layout$b[g$layout$name=="axis-b-1"]
+  g = gtable::gtable_add_rows(g, grid::unit(1.2, "lines"), pos=row.b)
+  for (j in 1:k) {
+    g = gtable::gtable_add_grob(g, grid::textGrob(u[j], gp=grid::gpar(fontsize=9)), 
+                                t=row.b+1, l=g$layout$l[g$layout$name==paste0("axis-b-", j)], name=paste0("unit-b-", j))
+  }
+  
+  # a column of unit labels left of the left axes, one per row. The first row is skipped because its left axis
+  # belongs to the density plot on the diagonal and shows density, not concentration.
+  col.l = g$layout$l[g$layout$name=="axis-l-1"]
+  g = gtable::gtable_add_cols(g, grid::unit(1.2, "lines"), pos=col.l-1)
+  for (i in 2:k) {
+    g = gtable::gtable_add_grob(g, grid::textGrob(u[i], rot=90, gp=grid::gpar(fontsize=9)), 
+                                t=g$layout$t[g$layout$name==paste0("axis-l-", i)], l=col.l, name=paste0("unit-l-", i))
+  }
+  
+  gtable::gtable_add_padding(g, grid::unit(c(4, 10, 4, 4), "pt"))
+}
+
+pairs.assembled = gridExtra::arrangeGrob(grobs=lapply(panels[1:4], pairs_panel_with_units), ncol=2)
+
+png("../output/iliad_ib202p/C0iliad_ib202p_PPAI/ppai_pairs_assembled.png", width=14, height=13, units="in", res=300)
+  grid::grid.draw(pairs.assembled)
+dev.off()
+
+# a vector copy for submission; fonts are embedded when Ghostscript is available
+pdf("../output/iliad_ib202p/C0iliad_ib202p_PPAI/ppai_pairs_assembled.pdf", width=14, height=13)
+  grid::grid.draw(pairs.assembled)
+dev.off()
+if (nzchar(Sys.which("gs"))) try(grDevices::embedFonts("../output/iliad_ib202p/C0iliad_ib202p_PPAI/ppai_pairs_assembled.pdf"), silent=TRUE)
+
 ```
 
 
@@ -292,6 +345,10 @@ knitr::include_graphics(image_files)
 ```{r fig.cap="Pairs plot, one antigen per plot", out.width="100%"}
 image_files <- normalizePath((glue("../output/iliad_ib202p/C0iliad_ib202p_PPAI/ppai_pairs_{antigens}.png")))
 knitr::include_graphics(image_files)
+```
+
+```{r fig.cap="Pairs plots by antibody type, assembled with axis titles and units (manuscript Figure 1)", out.width="100%"}
+knitr::include_graphics(normalizePath("../output/iliad_ib202p/C0iliad_ib202p_PPAI/ppai_pairs_assembled.png"))
 ```
 
 
