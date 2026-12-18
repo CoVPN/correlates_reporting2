@@ -326,13 +326,14 @@ pairs.assembled = gridExtra::arrangeGrob(grobs=lapply(panels[1:4], pairs_panel_w
 
 png("../output/iliad_ib202p/C0iliad_ib202p_PPAI/ppai_pairs_assembled.png", width=14, height=13, units="in", res=300)
   grid::grid.draw(pairs.assembled)
-dev.off()
+invisible(dev.off())
 
-# a vector copy for submission; fonts are embedded when Ghostscript is available
+# a vector copy for submission; fonts are embedded when Ghostscript is available. Helvetica is one of the standard
+# fonts that Ghostscript leaves out unless told otherwise, hence the prepress setting.
 pdf("../output/iliad_ib202p/C0iliad_ib202p_PPAI/ppai_pairs_assembled.pdf", width=14, height=13)
   grid::grid.draw(pairs.assembled)
-dev.off()
-if (nzchar(Sys.which("gs"))) try(grDevices::embedFonts("../output/iliad_ib202p/C0iliad_ib202p_PPAI/ppai_pairs_assembled.pdf"), silent=TRUE)
+invisible(dev.off())
+if (nzchar(Sys.which("gs"))) try(grDevices::embedFonts("../output/iliad_ib202p/C0iliad_ib202p_PPAI/ppai_pairs_assembled.pdf", options="-dPDFSETTINGS=/prepress -dEmbedAllFonts=true -dSubsetFonts=true"), silent=TRUE)
 
 ```
 

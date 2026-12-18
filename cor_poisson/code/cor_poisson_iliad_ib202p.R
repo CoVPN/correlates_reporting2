@@ -485,10 +485,15 @@ if (all(c("BPZE1", "PBO") %in% names(fig3.panels))) {
   fig3.ok = try({
     mypdf(onefile=F, width=fig3.panels$BPZE1$width, height=2*fig3.panels$BPZE1$height, file=fig3.file)
     grid.newpage()
-    pushViewport(viewport(layout=grid.layout(nrow=2, ncol=1)))
+    pushViewport(viewport(layout=grid.layout(nrow=2, ncol=1), name="fig3_layout"))
     for (k in 1:2) {
       panel = fig3.panels[[c("BPZE1", "PBO")[k]]]
-      pushViewport(viewport(layout.pos.row=k, layout.pos.col=1))
+      # Go to the page layout by name each time. forestplot does not leave the viewport where it found it: after
+      # the second plot it ends up in the first panel, so counting upViewport() calls puts things in the wrong place.
+      seekViewport("fig3_layout")
+      pushViewport(viewport(layout.pos.row=k, layout.pos.col=1, name=paste0("fig3_panel_", k)))
+      # panel letter in the top margin, above the marker labels; drawn before the plot, while we know where we are
+      grid.text(LETTERS[k], x=unit(1, "mm"), y=unit(1, "npc")-unit(1.5, "mm"), just=c("left", "top"), gp=gpar(fontface="bold", fontsize=22))
       # new_page=FALSE makes forestplot draw inside this half of the page instead of starting a new page
       theforestplot(point.estimates=panel$est.ci[1,], lower.bounds=panel$est.ci[2,], upper.bounds=panel$est.ci[3,], group=colnames(panel$est.ci), 
                     nEvents=rep(NA, ncol(panel$est.ci)), 
@@ -500,11 +505,8 @@ if (all(c("BPZE1", "PBO") %in% names(fig3.panels))) {
                     x.ticks = panel$ticks,
                     new_page=FALSE
       )
-      # panel letter in the top margin, above the marker labels
-      grid.text(LETTERS[k], x=unit(1, "mm"), y=unit(1, "npc")-unit(1.5, "mm"), just=c("left", "top"), gp=gpar(fontface="bold", fontsize=22))
-      upViewport()
     }
-    upViewport()
+    upViewport(0)
     dev.off()
   })
   if (inherits(fig3.ok, "try-error")) {
@@ -513,8 +515,9 @@ if (all(c("BPZE1", "PBO") %in% names(fig3.panels))) {
     unlink(paste0(fig3.file, ".pdf"))
     print("the two-panel forest plot (manuscript Figure 3) could not be drawn")
   } else {
-    # embed the fonts when Ghostscript is available, as journals ask for
-    if (nzchar(Sys.which("gs"))) try(grDevices::embedFonts(paste0(fig3.file, ".pdf")), silent=TRUE)
+    # Embed the fonts when Ghostscript is available, as journals ask for. Helvetica is one of the standard fonts that
+    # Ghostscript leaves out unless told otherwise, hence the prepress setting.
+    if (nzchar(Sys.which("gs"))) try(grDevices::embedFonts(paste0(fig3.file, ".pdf"), options="-dPDFSETTINGS=/prepress -dEmbedAllFonts=true -dSubsetFonts=true"), silent=TRUE)
   }
 }
 

@@ -37,7 +37,9 @@ for (COR in c("C0iliad_ib202p_PPAI", "C0iliad_ib202p_PPAI_C14only")) {
   
   # both arms' day 28 forest plots in one figure (manuscript Figure 3), placed after the two arm sections
   # so that the numbers of the existing figures do not change
-  if (file.exists(paste0("../", pathCoRoutput, "/hr_forest_log_BPZE1_PBO.pdf"))) {
+  # The path is built from the repo root: after the knit_child() calls above, the working directory of this chunk
+  # is the repo root and no longer cor_poisson/, so a "../" path like the one in report_by_COR.Rmd finds nothing here.
+  if (file.exists(here::here(pathCoRoutput, "hr_forest_log_BPZE1_PBO.pdf"))) {
     cat("
   \\clearpage
 \\begin{figure}
