@@ -15,7 +15,7 @@ Rscript -e "renv::restore(prompt = FALSE)"
 - Open config.yml in an editor, look for iliad_ib202p, and modify the line below to point to the local copy of analysis-ready data file.
 
 **Analysis**
-- This produces three pdfs: correlates_cor_poisson_iliad_ib202p_{datestring}.pdf, posthoc_analyses_{datestring}.pdf, and comparative_immunogenicity_{datestring}.pdf:
+- This produces three pdfs: correlates_cor_poisson_iliad_ib202p_{datestring}.pdf, posthoc_analyses_{datestring}.pdf, and comparative_immunogenicity_{datestring}.pdf. It also produces manuscript_figures_iliad_ib202p_{datestring}.zip, which holds the figure files of the manuscript and its supplement under their manuscript names. The figures are used as the code writes them, with no editing afterwards.
 ```{bash}
 export TRIAL=iliad_ib202p
 cd cor_poisson
@@ -24,16 +24,16 @@ make
 
 **Mapping between manuscript TLFs and reports**
 
-| Manuscript | Report |
-|------------|--------|
-| Table 1    | posthoc_analyses_20261214.pdf, Table 2.1 |
-| Table 2    | posthoc_analyses_20261214.pdf, Table 5.2 |
-| Table 3    | posthoc_analyses_20261214.pdf, Table 6.2 |
-| Figure 1   | comparative_immunogenicity_20261214.pdf, Figure 4.1-4.4 |
-| Figure 2   | posthoc_analyses_20261214.pdf, Figure 5.3 |
-| Figure 3   | correlates_cor_poisson_iliad_ib202p_20261214.pdf: A) Figure 1.2; B) Figure 1.8 |
-| Figure 4   | posthoc_analyses_20261214.pdf, Figure 6.1 |
-| Table S1   | posthoc_analyses_20261214.pdf, Table 5.3 |
-| Figure S1  | posthoc_analyses_20261214.pdf, Figure 5.1 |
-| Figure S2  | correlates_cor_poisson_iliad_ib202p_20261214.pdf: A) Figure 1.5; B) Figure 1.11 |
-| Figure S3  | correlates_cor_poisson_iliad_ib202p_20261214.pdf: A) Figure 1.6; B) Figure 1.12 |
+| Manuscript | Report | File in the figures zip |
+|------------|--------|-------------------------|
+| Table 1    | posthoc_analyses_20261217.pdf, Table 2.1 | |
+| Table 2    | posthoc_analyses_20261217.pdf, Table 5.2 | |
+| Table 3    | posthoc_analyses_20261217.pdf, Table 6.2 | |
+| Figure 1   | comparative_immunogenicity_20261217.pdf, Figure 4.10 | Fig1.pdf |
+| Figure 2   | posthoc_analyses_20261217.pdf, Figure 5.3 | Fig2.png |
+| Figure 3   | correlates_cor_poisson_iliad_ib202p_20261217.pdf, Figure 1.13 | Fig3.pdf |
+| Figure 4   | posthoc_analyses_20261217.pdf, Figure 6.1 | Fig4.png |
+| Table S1   | posthoc_analyses_20261217.pdf, Table 5.3 | |
+| Figure S1  | posthoc_analyses_20261217.pdf, Figure 5.1 | FigS1.png |
+| Figure S2  | correlates_cor_poisson_iliad_ib202p_20261217.pdf: A) Figure 1.5; B) Figure 1.11 | FigS2A.pdf, FigS2B.pdf |
+| Figure S3  | correlates_cor_poisson_iliad_ib202p_20261217.pdf: A) Figure 1.6; B) Figure 1.12 | FigS3A.pdf, FigS3B.pdf |

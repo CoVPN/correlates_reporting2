@@ -66,6 +66,9 @@ begin=Sys.time()
 
 dat_proc$Ptid = as.factor(dat_proc$Ptid) # need to make it a factor to use as id
 
+# day 28 per-10-fold results of each arm, kept for the two-panel manuscript figure drawn after the loop
+fig3.panels=list()
+
 trts=1:0
 for (trt in trts) {
   
@@ -365,6 +368,8 @@ for (trt in trts) {
                       x.ticks = my_ticks
         )
         
+        if (i==1 & iM==1) fig3.panels[[fname.suffix]] = list(est.ci=est.ci, ticks=my_ticks, width=fig.width, height=fig.height)
+        
       }
       dev.off()
     
@@ -468,6 +473,54 @@ for (trt in trts) {
   }
   
 }
+
+
+################################################################################
+# Manuscript Figure 3: the day 28 log-scale forest plots of the two arms in one file, BPZE1 (A) above placebo (B),
+# with panel letters. This replaces putting the two single plots together and adding the letters by hand.
+# It is wrapped in try() so that a problem here cannot stop the rest of the analysis.
+
+if (all(c("BPZE1", "PBO") %in% names(fig3.panels))) {
+  fig3.file = paste0(save.results.to, "hr_forest_log_BPZE1_PBO")
+  fig3.ok = try({
+    mypdf(onefile=F, width=fig3.panels$BPZE1$width, height=2*fig3.panels$BPZE1$height, file=fig3.file)
+    grid.newpage()
+    pushViewport(viewport(layout=grid.layout(nrow=2, ncol=1), name="fig3_layout"))
+    for (k in 1:2) {
+      panel = fig3.panels[[c("BPZE1", "PBO")[k]]]
+      # Go to the page layout by name each time. forestplot does not leave the viewport where it found it: after
+      # the second plot it ends up in the first panel, so counting upViewport() calls puts things in the wrong place.
+      seekViewport("fig3_layout")
+      pushViewport(viewport(layout.pos.row=k, layout.pos.col=1, name=paste0("fig3_panel_", k)))
+      # panel letter in the top margin, above the marker labels; drawn before the plot, while we know where we are
+      grid.text(LETTERS[k], x=unit(1, "mm"), y=unit(1, "npc")-unit(1.5, "mm"), just=c("left", "top"), gp=gpar(fontface="bold", fontsize=22))
+      # new_page=FALSE makes forestplot draw inside this half of the page instead of starting a new page
+      theforestplot(point.estimates=panel$est.ci[1,], lower.bounds=panel$est.ci[2,], upper.bounds=panel$est.ci[3,], group=colnames(panel$est.ci), 
+                    nEvents=rep(NA, ncol(panel$est.ci)), 
+                    p.values=formatDouble(panel$est.ci[4,], 3, remove.leading0=F), 
+                    decimal.places=2, graphwidth=unit(120, "mm"), fontsize=1.2, 
+                    table.labels = c("", glue("  RR ({100*(1-sig.level)}% CI)"),""), 
+                    title="", 
+                    xlog=T,
+                    x.ticks = panel$ticks,
+                    new_page=FALSE
+      )
+    }
+    upViewport(0)
+    dev.off()
+  })
+  if (inherits(fig3.ok, "try-error")) {
+    if (names(dev.cur())=="pdf") dev.off()
+    # do not leave an empty file behind, so that the report skips this figure instead of showing a blank page
+    unlink(paste0(fig3.file, ".pdf"))
+    print("the two-panel forest plot (manuscript Figure 3) could not be drawn")
+  } else {
+    # Embed the fonts when Ghostscript is available, as journals ask for. Helvetica is one of the standard fonts that
+    # Ghostscript leaves out unless told otherwise, hence the prepress setting.
+    if (nzchar(Sys.which("gs"))) try(grDevices::embedFonts(paste0(fig3.file, ".pdf"), options="-dPDFSETTINGS=/prepress -dEmbedAllFonts=true -dSubsetFonts=true"), silent=TRUE)
+  }
+}
+
 
 print(date())
 print("cor_poisson run time: "%.%format(Sys.time()-time.start, digits=1))
