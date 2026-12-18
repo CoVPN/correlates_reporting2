@@ -586,21 +586,30 @@ mysapply(ssase (fit), function (v) sqrt(diag(v)))
 # PC1 score
 
 ```{r loadings, fig.height=7.5, fig.width=8, fig.cap="Loadings"}
-par(mfrow=c(2,2))
+draw_pc1_loadings = function() {
+  par(mfrow=c(2,2))
 
-# add PC1 for each panel
-for (i in 1:4) {
-  p=panels[i]
-  # assays within panel p
-  aa = glue("{antigens}_{p}")
-  
-  wt.B = princomp(dat_proc_202[, "B"%.%aa])$loadings[,1] 
-  wt.Day28 = princomp(dat_proc_202[, "Day28"%.%aa])$loadings[,1] 
-  
-  corplot(wt.B, wt.Day28, asp=1, main=panel_names[i], xlab="Baseline PC1 loading", ylab="Day 28 PC1 loading")
-  
+  # add PC1 for each panel
+  for (i in 1:4) {
+    p=panels[i]
+    # assays within panel p
+    aa = glue("{antigens}_{p}")
+
+    wt.B = princomp(dat_proc_202[, "B"%.%aa])$loadings[,1]
+    wt.Day28 = princomp(dat_proc_202[, "Day28"%.%aa])$loadings[,1]
+
+    corplot(wt.B, wt.Day28, asp=1, main=panel_names[i], xlab="Baseline PC1 loading", ylab="Day 28 PC1 loading")
+
+  }
 }
 
+# shown in the report
+draw_pc1_loadings()
+
+# the same figure saved to a file, for the manuscript supplement (Figure S1)
+png("../output/iliad_ib202p/C0iliad_ib202p_PPAI/ppai_pc1_loadings.png", width=8, height=7.5, units="in", res=300)
+draw_pc1_loadings()
+invisible(dev.off())
 ```
 
 
